@@ -6,3 +6,9 @@ Engineering Design and AI Tools
 [Use DATA HQ](https://393highland-droid.github.io/Data-HQ/). The application is publicly accessible, but the repository is not offered under an open-source license. See [Rights and usage notice](NOTICE.md). Third-party rights and GitHub's terms remain unaffected.
 
 For safety-critical work, independently verify calculations, source provisions, legal adoption and applicability.
+
+## Rev 29 early-access preview
+
+- Unified code navigator: 148 indexed references; merged 54 matching source records from the prior two indexes. No new legal clause verification.
+- Experimental Excel exports for stair geometry, ideal elastic beams, sensible HVAC load, and consolidated code review. Editable example inputs, native formulas and explicit limitations; no compliance verdicts. Not independently validated or tested in desktop/mobile Excel.
+- Existing rights, safety and independent-review notices apply. No private library content or development files included. Web preview only; the existing legacy Android source archive is unchanged and is not a Rev 29 APK.
