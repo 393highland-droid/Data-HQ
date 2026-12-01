@@ -22,3 +22,7 @@ For safety-critical work, independently verify calculations, source provisions, 
 ## Rev 32 early-access preview
 
 Explicit Search button, native form submission via Enter, keyboard dismissal and scroll to results, pending-query export guard. Existing 148 records and concept engine unchanged. Actual Android testing outstanding; no new code verification. Web release only.
+
+## Rev 33 early-access preview
+
+Consolidated engineering summary and reference groups appear before detailed clauses. Engineering concept discovery retained; detailed clause sections collapsed by default. Existing 148 records, strict search filters and export scope unchanged. Actual browser/device rendering and independent engineering validation outstanding. Web release only.
