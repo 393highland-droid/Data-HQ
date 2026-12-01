@@ -14,3 +14,31 @@ test("valid request calls fixed model once",async()=>{const f=fixture();const r=
 test("HTML output escapes model content",async()=>{const f=fixture();assert.match(await page(f.env,"<script>alert(1)</script>").text(),/&lt;script&gt;/);});
 test("durable gate enforces daily quota and cooldown",async()=>{let state;const storage={transaction:async fn=>fn({get:async()=>state,put:async(k,v)=>{state=v;}})};const gate=new UsageGate({storage});const call=()=>gate.fetch(new Request("https://usage.internal/reserve",{method:"POST"}));assert.equal((await call()).status,200);assert.equal((await call()).status,429);state={day:new Date().toISOString().slice(0,10),count:20,last:0};assert.equal((await call()).status,429);});
 test("same-origin HTML form works and escapes response",async()=>{const f=fixture();const req=new Request(origin+"/assistant",{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:"prompt=Explain+shear"});const r=await ask(req,f.env,true);assert.equal(r.status,200);assert.equal(r.headers.get("referrer-policy"),"same-origin");assert.match(await r.text(),/&lt;script&gt;/);assert.equal(f.calls(),1);});
+
+test("answer-first prompt and exact trimmed user question reach model; usage reported",async()=>{
+ const f=fixture(); let seen;
+ f.env.AI.run=async(model,params)=>{seen=params;return {response:"Bending is normal stress.",usage:{prompt_tokens:180,completion_tokens:6,total_tokens:186}}};
+ const r=await ask(request("  Explain bending and shear.  "),f.env);
+ const body=await r.json();
+ assert.equal(r.status,200);assert.match(seen.messages[0].content,/Answer the user's actual question directly/);
+ assert.deepEqual(seen.messages[1],{role:"user",content:"Explain bending and shear."});
+ assert.equal(seen.max_tokens,512);assert.equal(body.diagnostics.inputTokens,180);assert.equal(body.diagnostics.outputTokens,6);
+ assert.equal(body.diagnostics.possibleTruncation,false);assert.ok(body.diagnostics.elapsedMs>=0);
+});
+test("missing token usage is unknown rather than invented",async()=>{
+ const f=fixture();const body=await (await ask(request(),f.env)).json();
+ assert.equal(body.diagnostics.outputTokens,null);assert.equal(body.diagnostics.possibleTruncation,null);
+});
+test("output at cap raises possible truncation warning",async()=>{
+ const f=fixture();f.env.AI.run=async()=>({response:"A response",usage:{completion_tokens:512}});
+ const body=await (await ask(request(),f.env)).json();assert.equal(body.diagnostics.possibleTruncation,true);
+});
+test("limited Markdown rendering and question escaping",async()=>{
+ const f=fixture();const t=await page(f.env,"## Explanation\n**Shear**\n- A bullet\n<script>bad</script>",200,"</textarea><script>bad</script>").text();
+ assert.match(t,/<h3>Explanation<\/h3>/);assert.match(t,/<strong>Shear<\/strong>/);
+ assert.match(t,/• A bullet/);assert.match(t,/&lt;\/textarea&gt;&lt;script&gt;/);assert.doesNotMatch(t,/<script>/);
+});
+test("form preserves submitted question and shows diagnostics",async()=>{
+ const f=fixture();const req=new Request(origin+"/assistant",{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:"prompt=Explain+shear"});
+ const t=await (await ask(req,f.env,true)).text();assert.match(t,/>Explain shear<\/textarea>/);assert.match(t,/Request diagnostics/);
+});
