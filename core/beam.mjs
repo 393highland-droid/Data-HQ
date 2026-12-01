@@ -12,7 +12,7 @@ export function solveBeam({support,loadType,units,L,P,a}){
  const RB=support==="simple"?W*x/L:0, RA=W-RB, reactionMoment=support==="cantilever"?W*x:0;
  const maxMoment=support==="simple"?(loadType==="point"?RA*a:P*L*L/8):-W*x;
  const maxShear=Math.max(Math.abs(RA),Math.abs(RB));
- const vLeft=RA,vRight=support==="simple"?-RB:0;
+ const vLeft=RA,vRight=support==="simple"?-RB:(loadType==="point"&&a===L?RA:0);
  const forceResidual=RA+RB-W,momentResidual=RB*L+reactionMoment-W*x;
  const checks={forceResidual,momentResidual,passed:Math.abs(forceResidual)<=1e-9*Math.max(1,W)&&Math.abs(momentResidual)<=1e-9*Math.max(1,W*L)};
  const samples=[];
@@ -39,7 +39,7 @@ export function beamText(r){
  ...(r.support==="cantilever"?["• Fixed support reaction moment (counterclockwise) = "+f(r.reactionMoment)+" "+u.moment]:[]),
  "• Maximum shear magnitude = "+f(r.maxShear)+" "+u.force,
  "• Internal shear just inside A = "+f(r.vLeft)+" "+u.force,
- "• Internal shear just inside B = "+f(r.loadType==="point"&&r.support==="cantilever"&&r.a===r.L?r.RA:r.vRight)+" "+u.force,
+ "• Internal shear just inside B = "+f(r.vRight)+" "+u.force,
  "• Extreme signed internal bending moment = "+f(r.maxMoment)+" "+u.moment+" at x = "+f(r.criticalX)+" "+u.length,
  "## Calculation method",
  "Total downward force W = "+f(r.W)+" "+u.force+".",
@@ -63,7 +63,7 @@ export function routeQuestion(question){
   catch(e){return {kind:"input-required",text:e.message};}
  }
  // Research gate: do not ask a model without source retrieval to invent legal or standards requirements.
- if(/\b(code|codes|clause|clauses|regulations?|standards?|compliance|compliant|jurisdiction|statutory|nbc|nbcc|nfpa|osha|ohs|csa|asme|ansi|astm|iso|iec|a\\.?h\\.?j\\.?)\b/i.test(q)||/\b(stairs?|stairways?|treads?|risers?|guardrails?)\b/i.test(q)&&/\b(required|requirements?|minimum|maximum|legal|govern|dimensions?)\b/i.test(q)){
+ if(/\b(code|codes|clause|clauses|regulations?|standards?|compliance|compliant|jurisdiction|statutory|nbc|nbcc|nfpa|osha|ohs|csa|asme|ansi|astm|iso|iec|a\.?h\.?j\.?)\b/i.test(q)||/\b(stairs?|stairways?|treads?|risers?|guardrails?)\b/i.test(q)&&/\b(required|requirements?|minimum|maximum|legal|govern|dimensions?)\b/i.test(q)){
   const pei=/\b(pei|p\.e\.i\.|prince edward island)\b/i.test(q);
   return {kind:"source-required",text:["## Source verification required","No official clause text was retrieved for this question. Specific clauses, mandatory dimensions and compliance conclusions are withheld rather than guessed.","Confirm the jurisdiction, adopted edition, amendments, project classification and authority having jurisdiction.",...(pei?["For PEI, consult the provincial Building Codes Regulations and workplace safety legislation; distinguish building egress stairs from machinery/service access. Official source links are provided below."]:["Consult the applicable regulator and standards publisher; provide the exact source for review."]),"Status: unverified. This is a research starting point, not a compliance determination."].join("\n"),pei};
  }
@@ -74,3 +74,10 @@ export const PEI_SOURCES=[
  {label:"PEI legislation directory",url:"https://www.princeedwardisland.ca/en/legislation"},
  {label:"WCB PEI workplace legislation",url:"https://www.wcb.pe.ca/legislation"}
 ];
+
+export function beamDiagram(r){
+ const u=SYSTEMS[r.units], X=x=>35+270*x/r.L, V=v=>96-35*v/r.maxShear, M=m=>220-45*m/r.maxMomentMagnitude;
+ const path=(key,y)=>r.samples.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(2)+" "+y(p[key]).toFixed(2)).join(" ");
+ const xs=X(r.criticalX);
+ return '<svg viewBox="0 0 340 285" width="100%" role="img" aria-label="Normalized beam shear and bending moment diagrams"><g font-size="11" fill="#dce8f3"><text x="170" y="15" text-anchor="middle">Shear force ('+u.force+')</text><path d="M35 96 H305 M35 42 V150" stroke="#55748b" fill="none"/><path d="'+path("V",V)+'" fill="none" stroke="#80cfff" stroke-width="2"/><text x="35" y="38">+'+fmt(r.maxShear)+'</text><text x="35" y="162">−'+fmt(r.maxShear)+'</text><text x="170" y="184" text-anchor="middle">Bending moment ('+u.moment+')</text><path d="M35 220 H305 M35 190 V270" stroke="#55748b" fill="none"/><path d="'+path("M",M)+'" fill="none" stroke="#64c49d" stroke-width="2"/><circle cx="'+xs+'" cy="'+M(r.maxMoment)+'" r="3" fill="#64c49d"/><text x="35" y="283">A · 0</text><text x="305" y="283" text-anchor="end">B · '+fmt(r.L)+' '+u.length+'</text></g></svg><p>Diagram heights normalized separately. Positive values plotted upward.</p>';
+}
