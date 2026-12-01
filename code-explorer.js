@@ -107,7 +107,7 @@ function showExportPreview(){
  const actions=document.createElement("div");actions.className="actions";actions.style.cssText="position:sticky;top:0;background:var(--panel,#142235);padding:8px 0;z-index:1";const status=document.createElement("p");status.setAttribute("role","status");
  function button(label,action){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{try{action()}catch(err){status.textContent="Export failed: "+err.message}};actions.append(b);return b}
  button("Download PDF",()=>downloadCodePDF(rows,meta,generated));
- button("Download Excel (.xlsx)",()=>window.dataHQExcel.download("DATA-HQ-code-research",window.dataHQExcel.codeSummary(rows,{...meta,ed:e("ed").value})));
+ button("Download Excel (.xlsx)",()=>window.dataHQExcel.download("DATA-HQ-code-research",window.dataHQExcel.codeSummary(rows,meta)));
  button("Close",()=>d.close());d.append(actions,status);
  for(const [k,v] of exportContext(rows,meta))d.append(field(k,v));
  d.append(field("Generated",generated));const note=document.createElement("p");note.className="notice";note.textContent=exportWarning;d.append(note);
