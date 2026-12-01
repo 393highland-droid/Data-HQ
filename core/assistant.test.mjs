@@ -42,3 +42,19 @@ test("form preserves submitted question and shows diagnostics",async()=>{
  const f=fixture();const req=new Request(origin+"/assistant",{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:"prompt=Explain+shear"});
  const t=await (await ask(req,f.env,true)).text();assert.match(t,/>Explain shear<\/textarea>/);assert.match(t,/Request diagnostics/);
 });
+
+test("original numerical test bypasses model and usage gate",async()=>{
+ const f=fixture();const r=await ask(request("A simply supported beam has a span of 4 m and a central point load of 10 kN. Neglect self-weight. Calculate support reactions, maximum shear force and maximum bending moment."),f.env);
+ const b=await r.json();assert.equal(b.verification,"deterministic");assert.equal(b.calculation.maxMoment,10);assert.equal(f.calls(),0);assert.equal(f.reserves(),0);
+});
+test("PEI code query bypasses inference and provides source links",async()=>{
+ const f=fixture();const b=await (await ask(request("What exact code clauses govern stair tread dimensions in PEI?"),f.env)).json();
+ assert.equal(b.verification,"source-required");assert.equal(b.sources.length,3);assert.equal(f.calls(),0);assert.equal(f.reserves(),0);
+});
+test("unsupported numerical responses explicitly unverified",async()=>{
+ const f=fixture();const b=await (await ask(request("Find deflection of an arbitrary frame."),f.env)).json();
+ assert.equal(b.verification,"ai-unverified");
+});
+test("escaped multiplication rendered as Unicode",async()=>{
+ const f=fixture();assert.match(await page(f.env,"5 \\* 2 = 10").text(),/5 × 2 = 10/);
+});
