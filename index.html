@@ -265,4 +265,33 @@ document.addEventListener("click",event=>{const button=event.target.closest("[da
 document.getElementById("tips-close").onclick=()=>dialog.close();
 dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
 dialog.addEventListener("close",()=>{if(trigger)trigger.focus()});
+})();</script><style>dialog.skinny-egg{position:fixed;inset:0;margin:auto;padding:0;width:min(420px,90vw);max-height:90vh;overflow:auto;border:0;background:transparent;color:#ffdf8c;text-align:center;z-index:99999}dialog.skinny-egg::backdrop{background:#081320e8}.skinny-egg .skinny-seal{box-sizing:border-box;border:7px double gold;border-radius:25px;padding:20px;background:#203a54;box-shadow:0 0 35px #ffd70044}.skinny-egg img{width:min(180px,45vw,30vh);aspect-ratio:1;object-fit:cover;border:4px solid gold;border-radius:50%}.skinny-egg h2{color:white;font-size:24px}.skinny-egg .skinny-caption{font-size:18px}.skinny-egg button{margin-top:8px;font-size:13px}</style><script>(()=>{
+// Operation Skinny — DATA HQ founder Easter egg.
+// enabled=false disables all triggers; autoShow=true uses configuredPortraits on opening.
+// Do not commit personal portraits without explicit permission.
+const config={enabled:true,autoShow:false,configuredPortraits:[]};
+if(!config.enabled)return;
+const key="data-hq-operation-skinny";
+const valid=a=>Array.isArray(a)&&a.length===2&&a.every(s=>typeof s==="string"&&/^[A-Za-z0-9_-]{40,9000}$/.test(s));
+const src=s=>{let b=s.replace(/-/g,"+").replace(/_/g,"/");return "data:image/jpeg;base64,"+b+"=".repeat((4-b.length%4)%4)};
+let portraits=valid(config.configuredPortraits)?config.configuredPortraits:null;
+try{const saved=JSON.parse(sessionStorage.getItem(key));if(valid(saved))portraits=saved}catch{}
+const fragment=location.hash.startsWith("#skinny=")?location.hash.slice(8).split("."):null;
+if(valid(fragment)){portraits=fragment;try{sessionStorage.setItem(key,JSON.stringify(portraits))}catch{}history.replaceState(history.state,"",location.pathname+location.search)}
+let running=false;
+function play(){
+if(running||!valid(portraits))return;
+running=true;
+const d=document.createElement("dialog");d.className="skinny-egg";d.setAttribute("aria-label","DATA HQ surprise");
+d.innerHTML='<div class="skinny-seal"><div aria-hidden="true">★ ★ ★</div><p>DATA HQ</p><img alt=""><h2></h2><p class="skinny-caption"></p><button type="button">Skip surprise</button></div>';
+document.body.append(d);
+let t1,t2;
+function cleanup(){clearTimeout(t1);clearTimeout(t2);d.remove();running=false}
+function show(i){const im=d.querySelector("img");im.src=src(portraits[i]);im.alt=["Chief Engineer portrait","Skinny the cat"][i];d.querySelector("h2").textContent=["CHIEF ENGINEER APPROVED","SKINNY · CHIEF INSPECTOR"][i];d.querySelector(".skinny-caption").textContent=["Trust me, I’m an engineer.","Purr-fectly engineered."][i]}
+d.addEventListener("close",cleanup,{once:true});d.querySelector("button").onclick=()=>d.close();
+show(0);try{d.showModal()}catch{cleanup();return}t1=setTimeout(()=>show(1),3000);t2=setTimeout(()=>d.close(),6000);
+}
+const logo=document.querySelector("header .mark");let count=0,last=0;
+if(logo)logo.addEventListener("click",()=>{const now=Date.now();count=now-last<1500?count+1:1;last=now;if(count===5){count=0;if(valid(portraits))play();else location.assign(new URL("surprise.html",location.href))}});
+if(valid(fragment)||(config.autoShow&&valid(portraits)))setTimeout(play,400);
 })();</script></body></html>
