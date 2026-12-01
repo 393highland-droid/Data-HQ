@@ -1,5 +1,5 @@
-// DATA HQ Core — Phase 2.3. AI defaults OFF.
-import {enabled, page, ask} from './assistant.mjs';
+// DATA HQ Core — Phase 2.4A. AI defaults OFF.
+import {enabled, page, ask, beamPage, beamRequest} from './assistant.mjs';
 export {UsageGate} from './assistant.mjs';
 const headers = {
   "content-type": "application/json; charset=utf-8",
@@ -26,13 +26,18 @@ export default {
       const path = new URL(request.url).pathname;
       if (path === "/" || path === "/api/status") {
         if (request.method !== "GET") return json(405, {error:"Method not allowed"}, {allow:"GET"});
-        return json(200, {service:"DATA HQ Core",revision:"2.3",authenticated:true,aiEnabled:enabled(env),
+        return json(200, {service:"DATA HQ Core",revision:"2.4A",beamEngine:"1.0",codeSourceGate:true,authenticated:true,aiEnabled:enabled(env),
           activationChecks:{switchConfigured:env.AI_ENABLED==="free-only",switchPresent:typeof env.AI_ENABLED!=="undefined",aiBindingPresent:!!env.AI,aiRunType:typeof env.AI?.run,usageBindingPresent:!!env.USAGE},
           providerCallsEnabled:enabled(env),mode:enabled(env)?"free-plan-lab":"foundation",message:"AI activation requires confirmed Workers Free plan and usage controls."});
       }
       if (path === "/api/ask") {
         if (request.method !== "POST") return json(405, {error:"Method not allowed"}, {allow:"POST"});
         return await ask(request, env);
+      }
+      if (path === "/beam") {
+        if (request.method === "GET") return beamPage();
+        if (request.method === "POST") return await beamRequest(request);
+        return json(405, {error:"Method not allowed"}, {allow:"GET, POST"});
       }
       if (path === "/assistant") {
         if (request.method === "GET") return page(env);
