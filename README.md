@@ -18,3 +18,7 @@ For safety-critical work, independently verify calculations, source provisions, 
 - Engineering topic discovery: 13 heuristic concept profiles recognize ordinary language, spacing errors and selected misspellings. Inferred research leads are separate from direct results and strict exports.
 - Related international references are identified separately outside current jurisdiction filters. 148 indexed records retained; no new clause verification.
 - Educational preview; browser/mobile and independent engineering validation outstanding. Existing Excel limitations apply. Private library not included. Web release only, not a revised native APK.
+
+## Rev 32 early-access preview
+
+Explicit Search button, native form submission via Enter, keyboard dismissal and scroll to results, pending-query export guard. Existing 148 records and concept engine unchanged. Actual Android testing outstanding; no new code verification. Web release only.
