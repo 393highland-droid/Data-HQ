@@ -26,3 +26,7 @@ Explicit Search button, native form submission via Enter, keyboard dismissal and
 ## Rev 33 early-access preview
 
 Consolidated engineering summary and reference groups appear before detailed clauses. Engineering concept discovery retained; detailed clause sections collapsed by default. Existing 148 records, strict search filters and export scope unchanged. Actual browser/device rendering and independent engineering validation outstanding. Web release only.
+
+## Rev 40 early-access preview
+
+Platform and machinery access research: 155 indexed records (seven added), five PEI clause records inspected in the January 1, 2025 government reference consolidation (printed/PDF viewer pp. 33, 34 and 60) on 2026-12-01, plus a PEI classification lead and ISO 14122-2:2016 publisher link. The 480 mm runway/ramp and 450 mm elevated conveyor walkway requirements are scoped to those applications, not a general platform width. ISO dimensional clauses not inspected; later legal amendments and applicability not confirmed. A separate PDF research-leads preview is available for zero direct matches with related references, explicitly labelled, including outside-filter international suggestions; Excel remains strict-match only. Existing records and private-access controls preserved. 13 isolated search, filter, PDF-generation and syntax checks passed; actual browser rendering, PDF viewing and live deployment pending.
