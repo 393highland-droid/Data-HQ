@@ -40,3 +40,7 @@ Simplified code-search results: specific code provisions remain directly accessi
 
 - Added experimental native-formula Excel downloads for preliminary motor, gearbox and liquid pump sizing. Editable SI examples with selected US customary results; no macros, no manufacturer selection or certification. Explicit duty, efficiency, NPSH and vendor-verification limitations. Formula dependency checks passed; browser/device Excel recalculation and independent validation remain outstanding.
 - Renamed Units navigation to Unit Conversion. Existing calculators and code research retained. P&ID development remains separate and private.
+
+## Rev 45 early-access preview
+
+Dedicated Hydraulics tab with eight native-formula XLSX workbooks: power pack, double acting cylinder, hydraulic motor, line loss, valve loss, thermal balance, accumulator screening and rod buckling screening. Independent example inputs; not a linked system model. Formula references checked for backward dependencies; actual Excel and device tests and independent engineering validation outstanding. ISO 4413 publisher scope link only; no clause or legal adoption verification. No pressure-setting or compliance approval. Public web preview; private P&ID development unchanged.
