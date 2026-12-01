@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {ask,page,enabled,UsageGate,MODEL} from "./assistant.mjs";
+const origin="https://data-hq-core.393highland.workers.dev";
+const request=(prompt="Explain shear.",o=origin)=>new Request(origin+"/api/ask",{method:"POST",headers:{origin:o,"content-type":"application/json"},body:JSON.stringify({prompt})});
+function fixture(reservation=200){let calls=0, reserves=0;const env={AI_ENABLED:"free-only",AI:{run:async(model,params)=>{calls++;assert.equal(model,MODEL);assert.equal(params.max_tokens,512);return {response:"<script>example</script>"};}},USAGE:{idFromName:x=>x,get:()=>({fetch:async()=>{reserves++;return new Response(null,{status:reservation});}})}};return {env,calls:()=>calls,reserves:()=>reserves};}
+test("off by default even with bindings",async()=>{const f=fixture();delete f.env.AI_ENABLED;assert.equal(enabled(f.env),false);assert.equal((await ask(request(),f.env)).status,503);assert.equal(f.calls(),0);});
+test("missing usage binding fails closed",async()=>{const f=fixture();delete f.env.USAGE;assert.equal((await ask(request(),f.env)).status,503);assert.equal(f.calls(),0);});
+test("cross origin rejected",async()=>{const f=fixture();assert.equal((await ask(request("hi","https://example.com"),f.env)).status,403);assert.equal(f.reserves(),0);});
+test("oversized prompt rejected",async()=>{const f=fixture();assert.equal((await ask(request("x".repeat(3001)),f.env)).status,400);assert.equal(f.calls(),0);});
+test("quota exhaustion stops inference",async()=>{const f=fixture(429);assert.equal((await ask(request(),f.env)).status,429);assert.equal(f.calls(),0);});
+test("quota backend failure stops inference",async()=>{const f=fixture(503);assert.equal((await ask(request(),f.env)).status,503);assert.equal(f.calls(),0);});
+test("valid request calls fixed model once",async()=>{const f=fixture();const r=await ask(request(),f.env);assert.equal(r.status,200);assert.equal(f.calls(),1);assert.equal(f.reserves(),1);});
+test("HTML output escapes model content",async()=>{const f=fixture();assert.match(await page(f.env,"<script>alert(1)</script>").text(),/&lt;script&gt;/);});
+test("durable gate enforces daily quota and cooldown",async()=>{let state;const storage={transaction:async fn=>fn({get:async()=>state,put:async(k,v)=>{state=v;}})};const gate=new UsageGate({storage});const call=()=>gate.fetch(new Request("https://usage.internal/reserve",{method:"POST"}));assert.equal((await call()).status,200);assert.equal((await call()).status,429);state={day:new Date().toISOString().slice(0,10),count:20,last:0};assert.equal((await call()).status,429);});
