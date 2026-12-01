@@ -1,4 +1,4 @@
-// DATA HQ Core — Phase 2.4A. AI defaults OFF.
+// DATA HQ Core — Phase 2.4B / 2.5A. AI defaults OFF.
 import {enabled, page, ask, beamPage, beamRequest} from './assistant.mjs';
 export {UsageGate} from './assistant.mjs';
 const headers = {
@@ -26,7 +26,7 @@ export default {
       const path = new URL(request.url).pathname;
       if (path === "/" || path === "/api/status") {
         if (request.method !== "GET") return json(405, {error:"Method not allowed"}, {allow:"GET"});
-        return json(200, {service:"DATA HQ Core",revision:"2.4A",beamEngine:"1.0",codeSourceGate:true,authenticated:true,aiEnabled:enabled(env),
+        return json(200, {service:"DATA HQ Core",revision:"2.4B / 2.5A",beamEngine:"1.1",codeSourceGate:true,sourceSnapshot:"2026-12-01",authenticated:true,aiEnabled:enabled(env),
           activationChecks:{switchConfigured:env.AI_ENABLED==="free-only",switchPresent:typeof env.AI_ENABLED!=="undefined",aiBindingPresent:!!env.AI,aiRunType:typeof env.AI?.run,usageBindingPresent:!!env.USAGE},
           providerCallsEnabled:enabled(env),mode:enabled(env)?"free-plan-lab":"foundation",message:"AI activation requires confirmed Workers Free plan and usage controls."});
       }

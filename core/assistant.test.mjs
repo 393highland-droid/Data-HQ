@@ -49,7 +49,7 @@ test("original numerical test bypasses model and usage gate",async()=>{
 });
 test("PEI code query bypasses inference and provides source links",async()=>{
  const f=fixture();const b=await (await ask(request("What exact code clauses govern stair tread dimensions in PEI?"),f.env)).json();
- assert.equal(b.verification,"source-required");assert.equal(b.sources.length,3);assert.equal(f.calls(),0);assert.equal(f.reserves(),0);
+ assert.equal(b.verification,"source-backed-partial");assert.equal(b.sources.length,2);assert.match(b.answer,/22\.6\(f\)/);assert.equal(f.calls(),0);assert.equal(f.reserves(),0);
 });
 test("unsupported numerical responses explicitly unverified",async()=>{
  const f=fixture();const b=await (await ask(request("Find deflection of an arbitrary frame."),f.env)).json();
@@ -57,4 +57,9 @@ test("unsupported numerical responses explicitly unverified",async()=>{
 });
 test("escaped multiplication rendered as Unicode",async()=>{
  const f=fixture();assert.match(await page(f.env,"5 \\* 2 = 10").text(),/5 × 2 = 10/);
+});
+
+test("uncovered code question still fails closed without AI",async()=>{
+ const f=fixture();const b=await (await ask(request("What welding code clauses govern this joint?"),f.env)).json();
+ assert.equal(b.verification,"source-required");assert.equal(f.calls(),0);
 });

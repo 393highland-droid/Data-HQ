@@ -1,5 +1,5 @@
 // Deterministic, dependency-free static beam calculations. No AI calls.
-export const BEAM_REV="1.0";
+export const BEAM_REV="1.1";
 export const SYSTEMS={SI:{force:"kN",length:"m",moment:"kN·m",distributed:"kN/m"},US:{force:"lbf",length:"ft",moment:"lbf·ft",distributed:"lbf/ft"}};
 const bounded=(v,min,max)=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
 export function solveBeam({support,loadType,units,L,P,a}){
@@ -48,7 +48,7 @@ export function beamText(r){
  "ΣF_y residual = "+f(r.checks.forceResidual)+" "+u.force+".",
  "ΣM_A residual = "+f(r.checks.momentResidual)+" "+u.moment+".",
  "Status: "+(r.checks.passed?"Equilibrium checks passed":"Equilibrium checks failed")+".",
- "Scope: internal forces only; no stress, deflection, strength, stability, load combinations or code compliance verification."].join("\n");
+ "Scope: internal forces; optional rectangular-section elastic response reported separately when supplied. No strength, stability, load combinations or code compliance verification."].join("\n");
 }
 const num="(\\d+(?:\\.\\d+)?|\\.\\d+)";
 const centerPattern=new RegExp("^a simply supported beam has a span of "+num+" (m|ft) and a central point load of "+num+" (kn|lbf)\\. neglect self[- ]weight\\. calculate support reactions, maximum shear force and maximum bending moment\\.?$","i");
@@ -76,8 +76,16 @@ export const PEI_SOURCES=[
 ];
 
 export function beamDiagram(r){
- const u=SYSTEMS[r.units], X=x=>35+270*x/r.L, V=v=>96-35*v/r.maxShear, M=m=>220-45*m/r.maxMomentMagnitude;
- const path=(key,y)=>r.samples.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(2)+" "+y(p[key]).toFixed(2)).join(" ");
- const xs=X(r.criticalX);
- return '<svg viewBox="0 0 340 285" width="100%" role="img" aria-label="Normalized beam shear and bending moment diagrams"><g font-size="11" fill="#dce8f3"><text x="170" y="15" text-anchor="middle">Shear force ('+u.force+')</text><path d="M35 96 H305 M35 42 V150" stroke="#55748b" fill="none"/><path d="'+path("V",V)+'" fill="none" stroke="#80cfff" stroke-width="2"/><text x="35" y="38">+'+fmt(r.maxShear)+'</text><text x="35" y="162">−'+fmt(r.maxShear)+'</text><text x="170" y="184" text-anchor="middle">Bending moment ('+u.moment+')</text><path d="M35 220 H305 M35 190 V270" stroke="#55748b" fill="none"/><path d="'+path("M",M)+'" fill="none" stroke="#64c49d" stroke-width="2"/><circle cx="'+xs+'" cy="'+M(r.maxMoment)+'" r="3" fill="#64c49d"/><text x="35" y="283">A · 0</text><text x="305" y="283" text-anchor="end">B · '+fmt(r.L)+' '+u.length+'</text></g></svg><p>Diagram heights normalized separately. Positive values plotted upward.</p>';
+ const u=SYSTEMS[r.units], X=x=>48+260*x/r.L, n=v=>Number(v.toPrecision(4)).toString();
+ function panel({top,title,samples,key,unit,max,critical,criticalX,color}){
+  const cy=top+84,Y=v=>cy-44*v/max;
+  const path=samples.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(2)+" "+Y(p[key]).toFixed(2)).join(" ");
+  const shade=path+" L308 "+cy+" L48 "+cy+" Z";
+  const ticks=[max,0,-max].map(v=>'<path d="M48 '+Y(v)+' H308" stroke="#55748b" stroke-dasharray="3 4"/><text x="43" y="'+(Y(v)+4)+'" text-anchor="end">'+n(v)+'</text>').join("");
+  const xticks=[0,.25,.5,.75,1].map(t=>'<text x="'+X(t*r.L)+'" y="'+(top+151)+'" text-anchor="middle">'+n(t*r.L)+'</text>').join("");
+  return '<g><text x="178" y="'+(top+13)+'" font-size="12" font-weight="bold" text-anchor="middle">'+title+' ('+unit+')</text>'+ticks+'<path d="M48 '+(top+35)+' V'+(top+133)+'" stroke="#55748b"/><path d="'+shade+'" fill="'+color+'" opacity=".15"/><path d="'+path+'" stroke="'+color+'" stroke-width="2" fill="none"/>'+((critical===undefined)?"":'<circle cx="'+X(criticalX)+'" cy="'+Y(critical)+'" r="3" fill="'+color+'"/><text x="178" y="'+(top+28)+'" text-anchor="middle" fill="'+color+'">Extreme: '+n(critical)+' '+unit+' at '+n(criticalX)+' '+u.length+'</text>')+xticks+'<text x="178" y="'+(top+165)+'" text-anchor="middle">Distance ('+u.length+')</text></g>';
+ }
+ let panels=panel({top:0,title:"Shear force",samples:r.samples,key:"V",unit:u.force,max:r.maxShear,color:"#80cfff"})+panel({top:181,title:"Bending moment",samples:r.samples,key:"M",unit:u.moment,max:r.maxMomentMagnitude,critical:r.maxMoment,criticalX:r.criticalX,color:"#64c49d"});
+ if(r.section)panels+=panel({top:362,title:"Elastic deflection",samples:r.section.deflectionSamples,key:"y",unit:r.section.lengthUnit,max:Math.abs(r.section.delta)||1,critical:r.section.delta,criticalX:r.section.criticalX,color:"#e5b575"});
+ return '<svg viewBox="0 0 340 '+(r.section?543:362)+'" width="100%" role="img" aria-label="Normalized engineering diagrams"><g font-size="10" fill="#dce8f3">'+panels+'</g></svg><p>Diagram heights normalized separately. Positive values plotted upward.</p>';
 }
