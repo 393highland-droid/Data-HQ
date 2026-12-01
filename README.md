@@ -35,3 +35,8 @@ Platform and machinery access research: 155 indexed records (seven added), five 
 ## Rev 43 early-access preview
 
 Simplified code-search results: specific code provisions remain directly accessible; consolidated summary, related standards and authorities, international leads and engineering topic discovery are grouped in a closed-by-default supporting research section. Detailed discovery guidance is retained inside its collapsed section. Search, filters, indexed records, zero-match guidance, export scope and safety notices are unchanged. Web release only; live device testing pending.
+
+## Rev 44 early-access preview
+
+- Added experimental native-formula Excel downloads for preliminary motor, gearbox and liquid pump sizing. Editable SI examples with selected US customary results; no macros, no manufacturer selection or certification. Explicit duty, efficiency, NPSH and vendor-verification limitations. Formula dependency checks passed; browser/device Excel recalculation and independent validation remain outstanding.
+- Renamed Units navigation to Unit Conversion. Existing calculators and code research retained. P&ID development remains separate and private.
