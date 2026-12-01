@@ -1,4 +1,6 @@
-// DATA HQ Core — Phase 2.1. No AI provider calls are implemented.
+// DATA HQ Core — Phase 2.2. AI defaults OFF.
+import {enabled, page, ask} from './assistant.mjs';
+export {UsageGate} from './assistant.mjs';
 const headers = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -24,13 +26,17 @@ export default {
       const path = new URL(request.url).pathname;
       if (path === "/" || path === "/api/status") {
         if (request.method !== "GET") return json(405, {error:"Method not allowed"}, {allow:"GET"});
-        return json(200, {service:"DATA HQ Core",revision:"2.1",authenticated:true,aiEnabled:false,
-          providerCallsEnabled:false,mode:"foundation",message:"AI provider and spending controls are not connected."});
+        return json(200, {service:"DATA HQ Core",revision:"2.2",authenticated:true,aiEnabled:enabled(env),
+          providerCallsEnabled:enabled(env),mode:enabled(env)?"free-plan-lab":"foundation",message:"AI activation requires confirmed Workers Free plan and usage controls."});
       }
       if (path === "/api/ask") {
         if (request.method !== "POST") return json(405, {error:"Method not allowed"}, {allow:"POST"});
-        // Hard stop: no request body read, no provider key, no outbound call.
-        return json(503, {error:"AI disabled pending verified spending controls"});
+        return await ask(request, env);
+      }
+      if (path === "/assistant") {
+        if (request.method === "GET") return page(env);
+        if (request.method === "POST") return await ask(request, env, true);
+        return json(405, {error:"Method not allowed"}, {allow:"GET, POST"});
       }
       return json(404, {error:"Not found"});
     } catch {
