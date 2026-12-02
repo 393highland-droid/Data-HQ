@@ -51,7 +51,7 @@ if(chosen.id){const input=document.getElementById(chosen.id);if(input&&panel.con
 const body=el("div",undefined,"insight-mode-panel");root.append(body);
 if(mode==="Understand"){body.append(el("p","Related variables are highlighted in the calculator. Use the workspace graph/animation for the actual solution.","muted"));const link=el("a","Open animated Equation Explorer (Gabriel’s Horn and beam deflection)");link.href="equation-explorer.html";body.append(link);return;}
 if(dirty){body.append(el("p","Inputs changed. Press Calculate to refresh the diagnostic baseline.","notice"));return;}
-if(error||!values){body.append(el("p","Baseline unavailable: "+(error||"calculate first"),"notice"));return;}
+if(error||!values){body.append(el("p","Baseline unavailable: "+(error||"calculate first"),"notice"));if(mode==="Diagnose"&&values){try{for(const msg of a.diagnose(values))body.append(el("p",msg,"notice"));}catch(e){body.append(el("p","Diagnostic: "+e.message,"notice"));}}body.append(el("p","Correct invalid inputs and press Calculate before using sensitivity or scenario previews.","muted"));return;}
 const label=el("label","Diagnostic output (internal units)");const select=el("select");select.id="insight-output";label.htmlFor=select.id;
 for(const [id,o] of Object.entries(a.outputs)){const opt=el("option",o.label+(o.unit?" ("+o.unit+")":""));opt.value=id;select.append(opt);}select.value=output;select.onchange=()=>{output=select.value;render();};body.append(label,select);
 const o=a.outputs[output],base=evaluate(a,values,output);
